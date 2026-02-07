@@ -42,11 +42,11 @@
             imgExtensions.join("|") +
             "|" +
             videoExtensions.join("|") +
+            "|pdf" +
             ")(\\?|$)",
           "i",
         ),
       );
-      // TODO: Support pdf files
     });
 
     if (attachmentLinks.length === 0) return;
@@ -57,15 +57,21 @@
       dynamic: true,
       dynamicEl: attachmentLinks.map((link) => {
         const href = link.href;
+        const attachmentId = parseAttachmentIdFromUrl(href);
         const isVideo = new RegExp(
           "\\.(" + videoExtensions.join("|") + ")(\\?|$)",
           "i",
         ).test(href.toLowerCase());
+        const isPdf = /\.pdf(\?|$)/i.test(href.toLowerCase());
         const caption = link.textContent; // Filename
+        const thumbnailImgEl = document.querySelector(
+          `img[src*='/attachments/thumbnail/${attachmentId}']`,
+        );
 
         if (isVideo) {
           // Video file - use video property with controls attribute
-          const videoType = href.toLowerCase()
+          const videoType = href
+            .toLowerCase()
             .match(
               new RegExp("\\.(" + videoExtensions.join("|") + ")(\\?|$)", "i"),
             )[1]
@@ -79,6 +85,16 @@
               source: [{ src: href, type: mimeType }],
               attributes: { controls: "controls" },
             }),
+            subHtml: caption,
+          };
+        } else if (isPdf) {
+          // PDF file - use iframe to display PDF
+          const pdfIconThumbnail = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23e2e2e2' width='100' height='100'/%3E%3Ctext x='50' y='55' font-size='30' text-anchor='middle' fill='%23333' font-family='Arial, sans-serif'%3EPDF%3C/text%3E%3C/svg%3E`;
+          return {
+            src: "",
+            thumb: thumbnailImgEl?.src || pdfIconThumbnail,
+            iframe: true,
+            src: href,
             subHtml: caption,
           };
         } else {
@@ -107,6 +123,8 @@
       mousewheel: true,
       thumbnail: true,
       allowMediaOverlap: true,
+      iframeHeight: "calc(100vh - 100px)",
+      iframeMaxHeight: "calc(100vh - 100px)",  // Keep the PDF toolbar visible
       toggleThumb: true,
       showZoomInOutIcons: true,
       hideActualSizeButton: true,
