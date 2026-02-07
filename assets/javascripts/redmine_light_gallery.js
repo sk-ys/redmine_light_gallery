@@ -61,7 +61,7 @@
           "\\.(" + videoExtensions.join("|") + ")(\\?|$)",
           "i",
         ).test(href);
-        const caption = link.getAttribute("data-caption") || "";
+        const caption = link.textContent; // Filename
 
         if (isVideo) {
           // Video file - use video property with controls attribute
