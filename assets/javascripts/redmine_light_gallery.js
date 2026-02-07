@@ -77,10 +77,11 @@
             )[1]
             .toLowerCase();
           const mimeType = mimeTypeMap[videoType] || "video/mp4";
+          const videoIconThumbnail = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23333' width='100' height='100'/%3E%3Cpolygon fill='%23fff' points='41.25,31.25 41.25,68.75 68.75,50'/%3E%3C/svg%3E`;
 
           return {
             src: "", // Empty src is required for isVideo() to detect html5 video
-            thumb: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23333' width='100' height='100'/%3E%3Cpolygon fill='%23fff' points='41.25,31.25 41.25,68.75 68.75,50'/%3E%3C/svg%3E`, // Video icon as thumbnail
+            thumb: thumbnailImgEl?.src || videoIconThumbnail,
             video: JSON.stringify({
               source: [{ src: href, type: mimeType }],
               attributes: { controls: "controls" },
@@ -101,7 +102,7 @@
           // Image file configuration
           return {
             src: href,
-            thumb: href,
+            thumb: thumbnailImgEl?.src || href,
             subHtml: caption,
           };
         }
@@ -124,7 +125,7 @@
       thumbnail: true,
       allowMediaOverlap: true,
       iframeHeight: "calc(100vh - 100px)",
-      iframeMaxHeight: "calc(100vh - 100px)",  // Keep the PDF toolbar visible
+      iframeMaxHeight: "calc(100vh - 100px)", // Keep the PDF toolbar visible
       toggleThumb: true,
       showZoomInOutIcons: true,
       hideActualSizeButton: true,
