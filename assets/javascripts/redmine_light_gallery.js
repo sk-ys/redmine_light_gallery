@@ -4,6 +4,18 @@
 (function () {
   "use strict";
 
+  const imgExtensions = ["jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"];
+  const videoExtensions = ["mp4", "webm", "ogg", "mov", "avi", "flv", "mkv"];
+  const mimeTypeMap = {
+    mp4: "video/mp4",
+    webm: "video/webm",
+    ogg: "video/ogg",
+    mov: "video/quicktime",
+    avi: "video/x-msvideo",
+    flv: "video/x-flv",
+    mkv: "video/x-matroska",
+  };
+
   function parseAttachmentIdFromUrl(url) {
     const match = url.match(/\/attachments\/(?:download\/)?(\d+)(?:\/|$)/);
     return match ? match[1] : null;
@@ -24,9 +36,17 @@
       ),
     ).filter((link) => {
       const href = link.href.toLowerCase();
-      return href.match(/\.(jpe?g|png|gif|bmp|webp|svg)(\?|$)/i);
-      // TODO: Support video and pdf files
-      // return href.match(/\.(jpe?g|png|gif|bmp|webp|svg|mp4|webm|ogg|pdf)(\?|$)/i);
+      return href.match(
+        new RegExp(
+          "\\.(" +
+            imgExtensions.join("|") +
+            "|" +
+            videoExtensions.join("|") +
+            ")(\\?|$)",
+          "i",
+        ),
+      );
+      // TODO: Support pdf files
     });
 
     if (attachmentLinks.length === 0) return;
@@ -35,11 +55,41 @@
     const $dummyButton = document.createElement("button");
     const dynamicGallery = lightGallery($dummyButton, {
       dynamic: true,
-      dynamicEl: attachmentLinks.map((link) => ({
-        src: link.href,
-        thumb: link.href,
-        subHtml: link.getAttribute("data-caption") || "",
-      })),
+      dynamicEl: attachmentLinks.map((link) => {
+        const href = link.href.toLowerCase();
+        const isVideo = new RegExp(
+          "\\.(" + videoExtensions.join("|") + ")(\\?|$)",
+          "i",
+        ).test(href);
+        const caption = link.getAttribute("data-caption") || "";
+
+        if (isVideo) {
+          // Video file - use video property with controls attribute
+          const videoType = href
+            .match(
+              new RegExp("\\.(" + videoExtensions.join("|") + ")(\\?|$)", "i"),
+            )[1]
+            .toLowerCase();
+          const mimeType = mimeTypeMap[videoType] || "video/mp4";
+
+          return {
+            src: "", // Empty src is required for isVideo() to detect html5 video
+            thumb: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23333' width='100' height='100'/%3E%3Cpolygon fill='%23fff' points='41.25,31.25 41.25,68.75 68.75,50'/%3E%3C/svg%3E`, // Video icon as thumbnail
+            video: JSON.stringify({
+              source: [{ src: href, type: mimeType }],
+              attributes: { controls: "controls" },
+            }),
+            subHtml: caption,
+          };
+        } else {
+          // Image file configuration
+          return {
+            src: href,
+            thumb: href,
+            subHtml: caption,
+          };
+        }
+      }),
       plugins: [
         lgThumbnail,
         lgZoom,
