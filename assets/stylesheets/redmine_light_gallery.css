@@ -1,0 +1,25 @@
+/* Redmine Light Gallery Styles */
+html:has(body .lg-show) {
+  overflow: hidden;
+}
+
+/* Light Gallery lightbox customization */
+.lg-outer .lg-thumb-outer {
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.lg-toolbar {
+  transition: background-color 0.3s ease-in-out;
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.lg-backdrop {
+  background-color: rgba(0, 0, 0, 0.9);
+}
+
+.lg-next,
+.lg-prev {
+  height: auto;
+}
