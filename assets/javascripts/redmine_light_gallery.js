@@ -35,8 +35,8 @@
         '.issue.details .attachments a[href*="/attachments/download/"]',
       ),
     ).filter((link) => {
-      const href = link.href.toLowerCase();
-      return href.match(
+      const hrefLower = link.href.toLowerCase();
+      return hrefLower.match(
         new RegExp(
           "\\.(" +
             imgExtensions.join("|") +
@@ -56,16 +56,16 @@
     const dynamicGallery = lightGallery($dummyButton, {
       dynamic: true,
       dynamicEl: attachmentLinks.map((link) => {
-        const href = link.href.toLowerCase();
+        const href = link.href;
         const isVideo = new RegExp(
           "\\.(" + videoExtensions.join("|") + ")(\\?|$)",
           "i",
-        ).test(href);
+        ).test(href.toLowerCase());
         const caption = link.textContent; // Filename
 
         if (isVideo) {
           // Video file - use video property with controls attribute
-          const videoType = href
+          const videoType = href.toLowerCase()
             .match(
               new RegExp("\\.(" + videoExtensions.join("|") + ")(\\?|$)", "i"),
             )[1]
